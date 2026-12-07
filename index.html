@@ -147,12 +147,42 @@
 
     /* Logo lockup */
     .brand-lockup {
-      display: flex;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
+      align-self: center;
       gap: 6px;
-      padding: 4px 0 8px;
+      min-height: 44px;
+      padding: 4px 12px 8px;
+      text-decoration: none;
+      color: inherit;
       user-select: none;
+    }
+
+    .admin-footer {
+      display: flex;
+      justify-content: center;
+      padding-top: 6px;
+    }
+
+    .admin-link {
+      min-height: 44px;
+      padding: 8px 18px;
+      border-radius: var(--radius-pill);
+      color: var(--ink-subtle);
+      font-size: 0.82rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.18s ease, background-color 0.18s ease;
+    }
+
+    .admin-link:hover {
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.08);
     }
 
     .brand-lockup img {
@@ -675,6 +705,7 @@
 
     /* Accessible focus */
     button:focus-visible,
+    a:focus-visible,
     textarea:focus-visible {
       outline: 2px solid var(--focus-ring);
       outline-offset: 3px;
@@ -731,9 +762,11 @@
 
   <main class="app">
     <input type="text" id="hp-website" name="website" autocomplete="off" tabindex="-1" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none;">
-    <header class="brand-lockup">
-      <img src="logo.png" alt="NCF UNN" onerror="this.style.display='none'">
-      <span class="brand-name">NCF UNN</span>
+    <header style="display:flex;justify-content:center;">
+      <a href="#" id="brand-home" class="brand-lockup" aria-label="NCF UNN home">
+        <img src="logo.png" alt="NCF UNN" onerror="this.style.display='none'">
+        <span class="brand-name">NCF UNN</span>
+      </a>
     </header>
 
     <!-- Landing View -->
@@ -761,6 +794,10 @@
           <span class="form-card-title">General feedback</span>
           <span class="form-card-blurb">Sunday service, fellowships, units or events.</span>
         </button>
+      </div>
+
+      <div class="admin-footer">
+        <a href="admin.html" class="admin-link">Admin</a>
       </div>
     </section>
 
@@ -1485,6 +1522,11 @@
     });
 
     els.btnRestart.addEventListener('click', () => {
+      goLanding(true);
+    });
+
+    $('brand-home').addEventListener('click', (e) => {
+      e.preventDefault();
       goLanding(true);
     });
 

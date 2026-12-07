@@ -92,11 +92,15 @@
     }
 
     .brand-lockup {
-      display: flex;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
+      align-self: center;
       gap: 6px;
-      padding: 4px 0 8px;
+      min-height: 44px;
+      padding: 4px 12px 8px;
+      text-decoration: none;
+      color: inherit;
       user-select: none;
     }
 
@@ -440,9 +444,11 @@
   </div>
 
   <main class="app">
-    <header class="brand-lockup">
-      <img src="logo.png" alt="NCF UNN" onerror="this.style.display='none'">
-      <span class="brand-name">NCF UNN</span>
+    <header style="display:flex;justify-content:center;">
+      <a href="index.html" class="brand-lockup" aria-label="NCF UNN home">
+        <img src="logo.png" alt="NCF UNN" onerror="this.style.display='none'">
+        <span class="brand-name">NCF UNN</span>
+      </a>
     </header>
 
     <!-- Password Gate -->
