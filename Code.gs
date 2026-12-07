@@ -1,6 +1,7 @@
 const TIMEZONE = 'Africa/Lagos';
 const MAX_BODY_BYTES = 20 * 1024;
 const MAX_ANSWER_LENGTH = 2000;
+const ADMIN_PASSWORD = 'DrDavidOgbueli';
 
 const HEADERS = {
   online: ['date', 'joined', 'rating', 'quality', 'length', 'clarity', 'favourite', 'again', 'fix', 'name'],
@@ -39,6 +40,10 @@ function doPost(e) {
 
   if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
     return jsonResponse({ ok: false, error: 'Invalid payload' });
+  }
+
+  if (payload.action === 'list') {
+    return handleAdminList(payload.password);
   }
 
   // Honeypot: silently succeed without saving if filled
@@ -107,6 +112,51 @@ function sanitizeCell(value) {
   }
 
   return str;
+}
+
+/**
+ * Returns all saved submissions for the admin view after password check.
+ * @param {*} password
+ * @return {GoogleAppsScript.Content.TextOutput}
+ */
+function handleAdminList(password) {
+  if (typeof password !== 'string' || password !== ADMIN_PASSWORD) {
+    return jsonResponse({ ok: false, error: 'Incorrect password' });
+  }
+
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const forms = {};
+
+  Object.keys(HEADERS).forEach((formId) => {
+    const headers = HEADERS[formId];
+    const sheet = ss.getSheetByName(formId);
+    if (!sheet || sheet.getLastRow() <= 1) {
+      forms[formId] = [];
+      return;
+    }
+
+    const values = sheet.getDataRange().getValues();
+    const rows = [];
+    // Skip header row (index 0); return newest first
+    for (let r = values.length - 1; r >= 1; r--) {
+      const item = {};
+      headers.forEach((col, c) => {
+        let cell = values[r][c];
+        if (col === 'date' && cell instanceof Date) {
+          cell = Utilities.formatDate(cell, TIMEZONE, 'yyyy-MM-dd');
+        } else if (cell === undefined || cell === null) {
+          cell = '';
+        } else {
+          cell = String(cell);
+        }
+        item[col] = cell;
+      });
+      rows.push(item);
+    }
+    forms[formId] = rows;
+  });
+
+  return jsonResponse({ ok: true, forms: forms });
 }
 
 /**

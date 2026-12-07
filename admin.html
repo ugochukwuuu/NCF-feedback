@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#0b0d17">
+  <title>NCF UNN — Feedback Inbox</title>
+  <link rel="icon" type="image/png" href="favicon.png" media="(prefers-color-scheme: light)">
+  <link rel="icon" type="image/png" href="logo.png" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="apple-touch-icon" href="favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Caveat:wght@700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --font-display: 'Anton', Impact, 'Arial Narrow', sans-serif;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-script: 'Caveat', cursive;
+
+      --ink: #f6f1e9;
+      --ink-muted: rgba(246, 241, 233, 0.78);
+      --ink-subtle: rgba(246, 241, 233, 0.54);
+      --accent-script: #ff4d2e;
+
+      --glass-bg: rgba(12, 14, 24, 0.42);
+      --glass-bg-hover: rgba(12, 14, 24, 0.58);
+      --glass-border: rgba(255, 255, 255, 0.20);
+      --cta-bg: #f6f1e9;
+      --cta-ink: #0c0e18;
+      --radius-pill: 9999px;
+      --radius-card: 20px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: var(--font-sans);
+      color: var(--ink);
+      background-color: #090b14;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .bg-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      background-color: #090b14;
+    }
+
+    .bg-gradient {
+      position: absolute;
+      inset: -10%;
+      background:
+        radial-gradient(circle at 86% 12%, rgba(249, 115, 22, 0.50) 0%, transparent 46%),
+        radial-gradient(circle at 14% 20%, rgba(219, 39, 119, 0.46) 0%, transparent 48%),
+        radial-gradient(circle at 22% 84%, rgba(124, 58, 237, 0.50) 0%, transparent 52%),
+        radial-gradient(circle at 82% 82%, rgba(14, 116, 144, 0.36) 0%, transparent 48%),
+        linear-gradient(160deg, #0b1021 0%, #140f26 55%, #080a12 100%);
+    }
+
+    .bg-grain {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.20;
+      mix-blend-mode: overlay;
+      background-repeat: repeat;
+      background-size: 140px 140px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.95'/%3E%3C/svg%3E");
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      min-height: 100dvh;
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: max(16px, env(safe-area-inset-top)) 18px max(24px, env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 4px 0 8px;
+      user-select: none;
+    }
+
+    .brand-lockup img {
+      width: 26px;
+      height: 26px;
+      object-fit: contain;
+      display: block;
+    }
+
+    .brand-name {
+      font-weight: 300;
+      font-size: 0.92rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+
+    .view {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+    }
+
+    .view.is-active {
+      display: flex;
+    }
+
+    /* Login Gate */
+    .gate-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px 0;
+    }
+
+    .headline-wrap {
+      position: relative;
+      display: inline-block;
+      margin-bottom: 10px;
+    }
+
+    .display-headline {
+      font-family: var(--font-display);
+      font-size: clamp(3rem, 13vw, 4.2rem);
+      line-height: 0.92;
+      text-transform: uppercase;
+      margin: 0;
+      font-weight: 400;
+      color: var(--ink);
+    }
+
+    .script-accent {
+      position: absolute;
+      left: 50%;
+      top: 52%;
+      transform: translate(-50%, -50%) rotate(-7deg);
+      font-family: var(--font-script);
+      font-weight: 700;
+      font-size: clamp(1.9rem, 8vw, 2.5rem);
+      line-height: 1;
+      color: var(--accent-script);
+      pointer-events: none;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    .gate-sub {
+      margin: 10px 0 24px;
+      font-size: 0.92rem;
+      color: var(--ink-muted);
+    }
+
+    .gate-form {
+      width: 100%;
+      max-width: 360px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .input-wrap {
+      position: relative;
+      width: 100%;
+    }
+
+    .glass-input {
+      width: 100%;
+      min-height: 50px;
+      padding: 12px 16px;
+      border-radius: var(--radius-pill);
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.98rem;
+      outline: none;
+    }
+
+    .glass-input::placeholder {
+      color: var(--ink-subtle);
+    }
+
+    .glass-input:focus {
+      border-color: rgba(255, 255, 255, 0.65);
+      background: var(--glass-bg-hover);
+    }
+
+    .toggle-pw {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      min-width: 44px;
+      min-height: 44px;
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      border-radius: var(--radius-pill);
+    }
+
+    .primary-btn {
+      width: 100%;
+      min-height: 50px;
+      padding: 12px 22px;
+      border-radius: var(--radius-pill);
+      border: none;
+      background: var(--cta-bg);
+      color: var(--cta-ink);
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.14s ease, opacity 0.18s ease;
+    }
+
+    .primary-btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .primary-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .error-msg {
+      min-height: 20px;
+      font-size: 0.84rem;
+      color: #ffd1c9;
+      text-align: center;
+    }
+
+    /* Dashboard */
+    .dash-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 10px 0 14px;
+      flex-wrap: wrap;
+    }
+
+    .dash-title {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .dash-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .pill-btn {
+      min-height: 44px;
+      padding: 8px 15px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .pill-btn:hover {
+      background: var(--glass-bg-hover);
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .tab-btn {
+      min-height: 44px;
+      padding: 8px 10px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg);
+      color: var(--ink-muted);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.16s ease, color 0.16s ease;
+    }
+
+    .tab-btn.is-active {
+      background: var(--cta-bg);
+      color: var(--cta-ink);
+      border-color: var(--cta-bg);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .summary-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+      padding: 0 4px;
+    }
+
+    .cards-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .fb-card {
+      padding: 16px 18px;
+      border-radius: var(--radius-card);
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .fb-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+      padding-bottom: 8px;
+    }
+
+    .fb-date {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--ink-subtle);
+      letter-spacing: 0.02em;
+    }
+
+    .fb-badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.14);
+      color: var(--ink);
+    }
+
+    .fb-field {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .fb-label {
+      font-size: 0.74rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-subtle);
+    }
+
+    .fb-value {
+      font-size: 0.94rem;
+      line-height: 1.45;
+      color: var(--ink);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 16px;
+      border-radius: var(--radius-card);
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      color: var(--ink-muted);
+      font-size: 0.94rem;
+    }
+
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible {
+      outline: 2px solid #ffffff;
+      outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.001ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-stage" aria-hidden="true">
+    <div class="bg-gradient"></div>
+    <div class="bg-grain"></div>
+  </div>
+
+  <main class="app">
+    <header class="brand-lockup">
+      <img src="logo.png" alt="NCF UNN" onerror="this.style.display='none'">
+      <span class="brand-name">NCF UNN</span>
+    </header>
+
+    <!-- Password Gate -->
+    <section id="view-gate" class="view is-active" aria-label="Admin login">
+      <div class="gate-wrap">
+        <div class="headline-wrap">
+          <h1 class="display-headline">FEEDBACK<br>INBOX</h1>
+          <span class="script-accent" aria-hidden="true">admin</span>
+        </div>
+        <p class="gate-sub">Enter the admin password to view responses.</p>
+
+        <form id="gate-form" class="gate-form">
+          <div class="input-wrap">
+            <input
+              type="password"
+              id="pw-input"
+              class="glass-input"
+              placeholder="Password"
+              autocomplete="current-password"
+              style="padding-right: 64px;"
+              required
+            >
+            <button type="button" id="toggle-pw" class="toggle-pw" aria-label="Show password">Show</button>
+          </div>
+          <button type="submit" id="unlock-btn" class="primary-btn">Unlock</button>
+          <div class="error-msg" id="gate-error" role="status" aria-live="polite"></div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Dashboard -->
+    <section id="view-dash" class="view" aria-label="Feedback responses">
+      <div class="dash-top">
+        <h2 class="dash-title">Responses</h2>
+        <div class="dash-actions">
+          <button type="button" id="btn-refresh" class="pill-btn">Refresh</button>
+          <a href="index.html" class="pill-btn">Forms</a>
+          <button type="button" id="btn-lock" class="pill-btn">Lock</button>
+        </div>
+      </div>
+
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab-btn is-active" data-tab="online" role="tab" aria-selected="true">Online (0)</button>
+        <button type="button" class="tab-btn" data-tab="anonymous" role="tab" aria-selected="false">Anonymous (0)</button>
+        <button type="button" class="tab-btn" data-tab="general" role="tab" aria-selected="false">General (0)</button>
+      </div>
+
+      <div class="toolbar">
+        <input type="search" id="search-input" class="glass-input" placeholder="Search responses...">
+        <div class="summary-strip">
+          <span id="summary-count">0 responses</span>
+          <span id="summary-avg"></span>
+        </div>
+      </div>
+
+      <div id="cards-list" class="cards-list"></div>
+    </section>
+  </main>
+
+  <script>
+    const ENDPOINT = 'https://script.google.com/macros/s/AKfycbxVeLhiOscRhTwncbe3vWK0wzTP4v4au87zcnJusjEHEsP6lvXMm7uKc-wOlLpJE5Cz/exec';
+    const SESSION_KEY = 'ncf_admin_pw';
+
+    const FIELD_LABELS = {
+      online: [
+        ['joined', 'Joined'],
+        ['quality', 'Audio & video'],
+        ['length', 'Length'],
+        ['clarity', 'Message clarity'],
+        ['favourite', 'Enjoyed most'],
+        ['again', 'Join again'],
+        ['fix', 'Fix or improve'],
+        ['name', 'Name']
+      ],
+      anonymous: [
+        ['topic', 'Topic'],
+        ['audience', 'For'],
+        ['message', 'Message'],
+        ['contact', 'Reply contact']
+      ],
+      general: [
+        ['about', 'About'],
+        ['working', "What's working"],
+        ['improve', 'What to improve'],
+        ['followup', 'Follow up'],
+        ['contact', 'Contact']
+      ]
+    };
+
+    const state = {
+      password: '',
+      activeTab: 'online',
+      search: '',
+      forms: {
+        online: [],
+        anonymous: [],
+        general: []
+      }
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const viewGate = $('view-gate');
+    const viewDash = $('view-dash');
+    const gateForm = $('gate-form');
+    const pwInput = $('pw-input');
+    const togglePwBtn = $('toggle-pw');
+    const unlockBtn = $('unlock-btn');
+    const gateError = $('gate-error');
+    const searchInput = $('search-input');
+    const summaryCount = $('summary-count');
+    const summaryAvg = $('summary-avg');
+    const cardsList = $('cards-list');
+    const btnRefresh = $('btn-refresh');
+    const btnLock = $('btn-lock');
+    const tabBtns = Array.from(document.querySelectorAll('.tab-btn'));
+
+    function showView(isUnlocked) {
+      viewGate.classList.toggle('is-active', !isUnlocked);
+      viewDash.classList.toggle('is-active', isUnlocked);
+    }
+
+    async function fetchFeedbacks(password) {
+      const res = await fetch(ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        credentials: 'omit',
+        referrerPolicy: 'no-referrer',
+        redirect: 'follow',
+        body: JSON.stringify({ action: 'list', password })
+      });
+
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+
+      const text = await res.text();
+      let data;
+      try {
+        data = JSON.parse(text);
+      } catch (_) {
+        throw new Error('Invalid server response');
+      }
+
+      if (!data || data.ok !== true) {
+        if (data && data.error === 'Unknown form') {
+          throw new Error('Redeploy Code.gs as a New version in Apps Script to enable admin view.');
+        }
+        throw new Error((data && data.error) || 'Could not load feedback');
+      }
+
+      return data.forms || { online: [], anonymous: [], general: [] };
+    }
+
+    function updateTabCounts() {
+      const names = { online: 'Online', anonymous: 'Anonymous', general: 'General' };
+      tabBtns.forEach((btn) => {
+        const key = btn.getAttribute('data-tab');
+        const count = (state.forms[key] || []).length;
+        btn.textContent = `${names[key]} (${count})`;
+        const active = key === state.activeTab;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-selected', String(active));
+      });
+    }
+
+    function renderCards() {
+      updateTabCounts();
+
+      const rows = state.forms[state.activeTab] || [];
+      const query = state.search.trim().toLowerCase();
+      const filtered = query
+        ? rows.filter((row) =>
+            Object.values(row).some((val) => String(val).toLowerCase().includes(query))
+          )
+        : rows;
+
+      summaryCount.textContent = `${filtered.length} ${filtered.length === 1 ? 'response' : 'responses'}`;
+
+      const rated = filtered
+        .map((r) => Number(r.rating))
+        .filter((n) => Number.isFinite(n) && n >= 1 && n <= 5);
+      if (rated.length > 0) {
+        const avg = (rated.reduce((a, b) => a + b, 0) / rated.length).toFixed(1);
+        summaryAvg.textContent = `Avg rating: ${avg} / 5`;
+      } else {
+        summaryAvg.textContent = '';
+      }
+
+      cardsList.innerHTML = '';
+
+      if (filtered.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'empty-state';
+        empty.textContent = rows.length === 0
+          ? 'No responses in this tab yet.'
+          : 'No responses match your search.';
+        cardsList.appendChild(empty);
+        return;
+      }
+
+      const fields = FIELD_LABELS[state.activeTab] || [];
+
+      filtered.forEach((row) => {
+        const card = document.createElement('article');
+        card.className = 'fb-card';
+
+        const head = document.createElement('div');
+        head.className = 'fb-head';
+
+        const dateEl = document.createElement('span');
+        dateEl.className = 'fb-date';
+        dateEl.textContent = row.date || '—';
+        head.appendChild(dateEl);
+
+        if (row.rating) {
+          const badge = document.createElement('span');
+          badge.className = 'fb-badge';
+          badge.textContent = `${row.rating} / 5`;
+          head.appendChild(badge);
+        }
+
+        card.appendChild(head);
+
+        fields.forEach(([key, label]) => {
+          const val = row[key];
+          if (val === undefined || val === null || String(val).trim() === '') {
+            return;
+          }
+          const field = document.createElement('div');
+          field.className = 'fb-field';
+
+          const lbl = document.createElement('span');
+          lbl.className = 'fb-label';
+          lbl.textContent = label;
+
+          const txt = document.createElement('div');
+          txt.className = 'fb-value';
+          txt.textContent = String(val);
+
+          field.appendChild(lbl);
+          field.appendChild(txt);
+          card.appendChild(field);
+        });
+
+        cardsList.appendChild(card);
+      });
+    }
+
+    async function unlockWithPassword(password, fromSession = false) {
+      gateError.textContent = '';
+      unlockBtn.disabled = true;
+      unlockBtn.textContent = 'Checking...';
+
+      try {
+        const forms = await fetchFeedbacks(password);
+        state.password = password;
+        state.forms = forms;
+        sessionStorage.setItem(SESSION_KEY, password);
+        showView(true);
+        renderCards();
+      } catch (err) {
+        if (fromSession) {
+          sessionStorage.removeItem(SESSION_KEY);
+          showView(false);
+        }
+        gateError.textContent = err.message || 'Could not sign in.';
+      } finally {
+        unlockBtn.disabled = false;
+        unlockBtn.textContent = 'Unlock';
+      }
+    }
+
+    togglePwBtn.addEventListener('click', () => {
+      const hidden = pwInput.type === 'password';
+      pwInput.type = hidden ? 'text' : 'password';
+      togglePwBtn.textContent = hidden ? 'Hide' : 'Show';
+      togglePwBtn.setAttribute('aria-label', hidden ? 'Hide password' : 'Show password');
+    });
+
+    gateForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const pw = pwInput.value;
+      if (!pw) return;
+      unlockWithPassword(pw, false);
+    });
+
+    tabBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.activeTab = btn.getAttribute('data-tab');
+        renderCards();
+      });
+    });
+
+    searchInput.addEventListener('input', () => {
+      state.search = searchInput.value;
+      renderCards();
+    });
+
+    btnRefresh.addEventListener('click', async () => {
+      if (!state.password) return;
+      btnRefresh.disabled = true;
+      btnRefresh.textContent = 'Loading...';
+      try {
+        state.forms = await fetchFeedbacks(state.password);
+        renderCards();
+      } catch (err) {
+        summaryAvg.textContent = err.message || 'Refresh failed';
+      } finally {
+        btnRefresh.disabled = false;
+        btnRefresh.textContent = 'Refresh';
+      }
+    });
+
+    btnLock.addEventListener('click', () => {
+      state.password = '';
+      state.forms = { online: [], anonymous: [], general: [] };
+      sessionStorage.removeItem(SESSION_KEY);
+      pwInput.value = '';
+      gateError.textContent = '';
+      showView(false);
+    });
+
+    const savedPw = sessionStorage.getItem(SESSION_KEY);
+    if (savedPw) {
+      unlockWithPassword(savedPw, true);
+    }
+  </script>
+</body>
+</html>
