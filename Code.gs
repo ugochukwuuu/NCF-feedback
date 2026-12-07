@@ -1,7 +1,11 @@
 const TIMEZONE = 'Africa/Lagos';
 const MAX_BODY_BYTES = 20 * 1024;
 const MAX_ANSWER_LENGTH = 2000;
-const ADMIN_PASSWORD = 'DrDavidOgbueli';
+const ADMIN_PASSWORDS = {
+  'DrDavidOgbueli#pastor456': 'pastor',
+  'DrDavidOgbueli#leadership123': 'leadership',
+  'DrDavidOgbueli': 'team'
+};
 
 const HEADERS = {
   online: ['date', 'joined', 'rating', 'quality', 'length', 'clarity', 'favourite', 'again', 'fix', 'name'],
@@ -115,12 +119,31 @@ function sanitizeCell(value) {
 }
 
 /**
- * Returns all saved submissions for the admin view after password check.
+ * Checks whether an anonymous submission's audience is visible to the caller's role.
+ * @param {string} role
+ * @param {string} audience
+ * @return {boolean}
+ */
+function canViewAnonymous(role, audience) {
+  if (role === 'pastor') {
+    return true;
+  }
+  if (role === 'leadership') {
+    return audience === 'Leadership team' || audience === 'Anyone on the team';
+  }
+  return audience === 'Anyone on the team';
+}
+
+/**
+ * Returns saved submissions filtered by the caller's password role.
  * @param {*} password
  * @return {GoogleAppsScript.Content.TextOutput}
  */
 function handleAdminList(password) {
-  if (typeof password !== 'string' || password !== ADMIN_PASSWORD) {
+  const role = typeof password === 'string' && Object.prototype.hasOwnProperty.call(ADMIN_PASSWORDS, password)
+    ? ADMIN_PASSWORDS[password]
+    : '';
+  if (!role) {
     return jsonResponse({ ok: false, error: 'Incorrect password' });
   }
 
@@ -151,12 +174,15 @@ function handleAdminList(password) {
         }
         item[col] = cell;
       });
+      if (formId === 'anonymous' && !canViewAnonymous(role, item.audience)) {
+        continue;
+      }
       rows.push(item);
     }
     forms[formId] = rows;
   });
 
-  return jsonResponse({ ok: true, forms: forms });
+  return jsonResponse({ ok: true, role: role, forms: forms });
 }
 
 /**

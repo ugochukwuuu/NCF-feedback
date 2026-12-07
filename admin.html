@@ -476,7 +476,10 @@
     <!-- Dashboard -->
     <section id="view-dash" class="view" aria-label="Feedback responses">
       <div class="dash-top">
-        <h2 class="dash-title">Responses</h2>
+        <div>
+          <h2 class="dash-title">Responses</h2>
+          <span id="role-badge" class="fb-date"></span>
+        </div>
         <div class="dash-actions">
           <button type="button" id="btn-refresh" class="pill-btn">Refresh</button>
           <a href="index.html" class="pill-btn">Forms</a>
@@ -534,6 +537,7 @@
 
     const state = {
       password: '',
+      role: '',
       activeTab: 'online',
       search: '',
       forms: {
@@ -557,6 +561,7 @@
     const cardsList = $('cards-list');
     const btnRefresh = $('btn-refresh');
     const btnLock = $('btn-lock');
+    const roleBadge = $('role-badge');
     const tabBtns = Array.from(document.querySelectorAll('.tab-btn'));
 
     function showView(isUnlocked) {
@@ -593,7 +598,19 @@
         throw new Error((data && data.error) || 'Could not load feedback');
       }
 
-      return data.forms || { online: [], anonymous: [], general: [] };
+      return {
+        role: data.role || 'team',
+        forms: data.forms || { online: [], anonymous: [], general: [] }
+      };
+    }
+
+    function updateRoleBadge() {
+      const labels = {
+        pastor: 'Pastor access (all messages)',
+        leadership: 'Leadership access',
+        team: 'Team access'
+      };
+      roleBadge.textContent = labels[state.role] || '';
     }
 
     function updateTabCounts() {
@@ -697,10 +714,12 @@
       unlockBtn.textContent = 'Checking...';
 
       try {
-        const forms = await fetchFeedbacks(password);
+        const result = await fetchFeedbacks(password);
         state.password = password;
-        state.forms = forms;
+        state.role = result.role;
+        state.forms = result.forms;
         sessionStorage.setItem(SESSION_KEY, password);
+        updateRoleBadge();
         showView(true);
         renderCards();
       } catch (err) {
@@ -746,7 +765,10 @@
       btnRefresh.disabled = true;
       btnRefresh.textContent = 'Loading...';
       try {
-        state.forms = await fetchFeedbacks(state.password);
+        const result = await fetchFeedbacks(state.password);
+        state.role = result.role;
+        state.forms = result.forms;
+        updateRoleBadge();
         renderCards();
       } catch (err) {
         summaryAvg.textContent = err.message || 'Refresh failed';
